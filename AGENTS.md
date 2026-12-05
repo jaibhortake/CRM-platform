@@ -19,3 +19,7 @@ A sales CRM (MVP) that will grow into a business OS. Built with the AI-native SD
 - Change only the files the task names.
 - Run `npm run check:quick` before you finish a turn.
 - Keep secrets in `.env` only; never commit them.
+- Run the E2E suite (`npm run test:e2e`) for any backend or UI change; API unit tests alone miss threading and browser issues.
+- In E2E tests, wait for the data to render before reading positions or totals.
+- After a UI change, use the `ui-check` subagent; before a merge, use the `reviewer` subagent.
+- At the end of each change, follow `docs/IMPROVE.md`.
