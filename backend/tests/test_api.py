@@ -103,3 +103,10 @@ def test_pipeline_returns_all_deals_biggest_first(client, org):
         client.post("/api/deals", json={"title": f"D{i}", "value": i, "organization_id": org["id"]})
     board = client.get("/api/pipeline").json()
     assert len(board) == 30 and board[0]["value"] == 29
+
+
+def test_recent_activity_excludes_future_tasks(client, deal):
+    client.post("/api/activities", json={"type": "Task", "summary": "future", "date": "2099-01-01", "deal_id": deal["id"]})
+    client.post("/api/activities", json={"type": "Call", "summary": "past", "date": "2020-01-01", "deal_id": deal["id"]})
+    recent = [a["summary"] for a in client.get("/api/dashboard").json()["recent_activity"]]
+    assert recent == ["past"]

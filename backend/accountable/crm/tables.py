@@ -199,7 +199,9 @@ def dashboard(conn: sqlite3.Connection, today: date) -> dict[str, Any]:
     follow_ups = conn.execute(
         f"{ACTIVITY_SELECT} WHERE a.type = 'Task' AND a.done = 0 ORDER BY a.date, a.id LIMIT 6"
     ).fetchall()
-    recent = conn.execute(f"{ACTIVITY_SELECT}{TIMELINE_ORDER} LIMIT 8").fetchall()
+    recent = conn.execute(
+        f"{ACTIVITY_SELECT} WHERE a.date <= ?{TIMELINE_ORDER} LIMIT 8", (today.isoformat(),)
+    ).fetchall()
     return {
         "open_pipeline": sum(d["value"] for d in open_deals),
         "weighted_forecast": sum(expected_revenue(d["value"], d["stage"]) for d in open_deals),

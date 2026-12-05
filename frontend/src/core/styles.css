@@ -50,10 +50,11 @@ td.right, th.right { text-align: right; }
 .modal { width: min(520px, 92vw); max-height: 90vh; overflow: auto; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
-.board { display: flex; gap: 12px; overflow-x: auto; align-items: flex-start; }
-.column { flex: 1; min-width: 180px; background: #f1f5f9; border-radius: 8px; padding: 10px; min-height: 200px; }
+.board { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; }
+.column { flex: 1; min-width: 150px; background: #f1f5f9; border-radius: 8px; padding: 10px; min-height: 200px; }
 .column.over { outline: 2px dashed var(--primary); }
-.column-head { color: #fff; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 6px; }
+.column-head { color: #fff; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.column-head span { display: block; font-size: 12px; opacity: 0.9; }
 .deal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: grab; }
 .deal-card.dragging { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); }
 .deal-card select { margin-top: 6px; padding: 3px 6px; font-size: 12px; }

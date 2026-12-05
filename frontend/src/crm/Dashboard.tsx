@@ -84,7 +84,7 @@ export default function Dashboard() {
               <XAxis dataKey="month" tickLine={false} axisLine={false} />
               <YAxis tickFormatter={compactMoney} tickLine={false} axisLine={false} width={56} />
               <Tooltip formatter={(value: number) => money(value)} cursor={{ fill: "#F1F5F9" }} />
-              <Bar dataKey="value" name="Won" fill="#0F766E" radius={[4, 4, 0, 0]} isAnimationActive />
+              <Bar dataKey="value" name="Won" fill="#0F766E" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

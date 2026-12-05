@@ -26,6 +26,8 @@ test("dashboard shows the numbers a salesperson needs", async ({ page }) => {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(page.getByLabel("Sales funnel").getByText("Negotiation")).toBeVisible();
+  // The revenue chart must actually draw its bars (a bug the Test stage caught).
+  await expect(page.locator(".recharts-bar-rectangle path").first()).toBeVisible();
 });
 
 test("search contacts and open a contact with a timeline", async ({ page }) => {
