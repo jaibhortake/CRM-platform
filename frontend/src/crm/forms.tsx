@@ -1,0 +1,253 @@
+import { useState, type FormEvent } from "react";
+import type { Contact, Deal, Organization, Page } from "../core/api";
+import { today } from "../core/format";
+import { Field, FormActions, Modal, useLoad, useSubmit } from "../core/ui";
+import { ACTIVITY_TYPES, STAGES } from "./stages";
+
+interface FormProps<T> {
+  record?: T;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+function useForm<T extends Record<string, unknown>>(initial: T) {
+  const [values, setValues] = useState(initial);
+  const bind = (name: keyof T) => ({
+    name: String(name),
+    value: (values[name] ?? "") as string,
+    onChange: (e: { target: { value: string } }) => setValues({ ...values, [name]: e.target.value }),
+  });
+  return { values, setValues, bind };
+}
+
+function useOrganizations() {
+  return useLoad<Page<Organization>>("/organizations?sort=name&page=1&q=").data?.items ?? [];
+}
+
+export function OrganizationForm({ record, onClose, onSaved }: FormProps<Organization>) {
+  const { values, bind } = useForm({
+    name: record?.name ?? "",
+    industry: record?.industry ?? "",
+    website: record?.website ?? "",
+    phone: record?.phone ?? "",
+    notes: record?.notes ?? "",
+  });
+  const { errors, message, busy, submit } = useSubmit(onSaved);
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    submit(record ? `/organizations/${record.id}` : "/organizations", record ? "PATCH" : "POST", values);
+  };
+  return (
+    <Modal title={record ? "Edit organization" : "New organization"} onClose={onClose}>
+      <form onSubmit={onSubmit} noValidate>
+        {message && <div className="form-error">{message}</div>}
+        <Field label="Name" error={errors.name}>
+          <input {...bind("name")} autoFocus />
+        </Field>
+        <Field label="Industry">
+          <input {...bind("industry")} />
+        </Field>
+        <Field label="Website">
+          <input {...bind("website")} />
+        </Field>
+        <Field label="Phone">
+          <input {...bind("phone")} />
+        </Field>
+        <Field label="Notes">
+          <textarea {...bind("notes")} rows={3} />
+        </Field>
+        <FormActions busy={busy} onCancel={onClose} />
+      </form>
+    </Modal>
+  );
+}
+
+export function ContactForm({ record, onClose, onSaved, organizationId }: FormProps<Contact> & { organizationId?: number }) {
+  const organizations = useOrganizations();
+  const { values, bind } = useForm({
+    first_name: record?.first_name ?? "",
+    last_name: record?.last_name ?? "",
+    email: record?.email ?? "",
+    phone: record?.phone ?? "",
+    title: record?.title ?? "",
+    status: record?.status ?? "Lead",
+    organization_id: String(record?.organization_id ?? organizationId ?? ""),
+  });
+  const { errors, message, busy, submit } = useSubmit(onSaved);
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const body = { ...values, organization_id: values.organization_id ? Number(values.organization_id) : null };
+    submit(record ? `/contacts/${record.id}` : "/contacts", record ? "PATCH" : "POST", body);
+  };
+  return (
+    <Modal title={record ? "Edit contact" : "New contact"} onClose={onClose}>
+      <form onSubmit={onSubmit} noValidate>
+        {message && <div className="form-error">{message}</div>}
+        <Field label="First name" error={errors.first_name}>
+          <input {...bind("first_name")} autoFocus />
+        </Field>
+        <Field label="Last name" error={errors.last_name}>
+          <input {...bind("last_name")} />
+        </Field>
+        <Field label="Organization" error={errors.organization_id}>
+          <select {...bind("organization_id")}>
+            <option value="">Choose…</option>
+            {organizations.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Title">
+          <input {...bind("title")} />
+        </Field>
+        <Field label="Email">
+          <input {...bind("email")} type="email" />
+        </Field>
+        <Field label="Phone">
+          <input {...bind("phone")} />
+        </Field>
+        <Field label="Status">
+          <select {...bind("status")}>
+            <option>Lead</option>
+            <option>Customer</option>
+          </select>
+        </Field>
+        <FormActions busy={busy} onCancel={onClose} />
+      </form>
+    </Modal>
+  );
+}
+
+export function DealForm({ record, onClose, onSaved, organizationId }: FormProps<Deal> & { organizationId?: number }) {
+  const organizations = useOrganizations();
+  const { values, setValues, bind } = useForm({
+    title: record?.title ?? "",
+    value: String(record?.value ?? ""),
+    stage: record?.stage ?? "Lead",
+    close_date: record?.close_date ?? "",
+    notes: record?.notes ?? "",
+    organization_id: String(record?.organization_id ?? organizationId ?? ""),
+    contact_id: String(record?.contact_id ?? ""),
+  });
+  const contacts = useLoad<{ contacts: Contact[] }>(
+    values.organization_id ? `/organizations/${values.organization_id}` : null,
+  ).data;
+  const { errors, message, busy, submit } = useSubmit(onSaved);
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const body = {
+      ...values,
+      value: values.value === "" ? null : Number(values.value),
+      close_date: values.close_date || null,
+      organization_id: values.organization_id ? Number(values.organization_id) : null,
+      contact_id: values.contact_id ? Number(values.contact_id) : null,
+    };
+    submit(record ? `/deals/${record.id}` : "/deals", record ? "PATCH" : "POST", body);
+  };
+  return (
+    <Modal title={record ? "Edit deal" : "New deal"} onClose={onClose}>
+      <form onSubmit={onSubmit} noValidate>
+        {message && <div className="form-error">{message}</div>}
+        <Field label="Title" error={errors.title}>
+          <input {...bind("title")} autoFocus />
+        </Field>
+        <Field label="Organization" error={errors.organization_id}>
+          <select
+            {...bind("organization_id")}
+            onChange={(e) => setValues({ ...values, organization_id: e.target.value, contact_id: "" })}
+          >
+            <option value="">Choose…</option>
+            {organizations.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Main contact" error={errors.contact_id}>
+          <select {...bind("contact_id")}>
+            <option value="">None</option>
+            {(contacts?.contacts ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.first_name} {c.last_name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Value (USD)" error={errors.value}>
+          <input {...bind("value")} type="number" min={0} step={1} />
+        </Field>
+        <Field label="Stage" error={errors.stage}>
+          <select {...bind("stage")}>
+            {STAGES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Expected close date" error={errors.close_date}>
+          <input {...bind("close_date")} type="date" />
+        </Field>
+        <Field label="Notes">
+          <textarea {...bind("notes")} rows={3} />
+        </Field>
+        <FormActions busy={busy} onCancel={onClose} />
+      </form>
+    </Modal>
+  );
+}
+
+export function ActivityForm({
+  link,
+  onClose,
+  onSaved,
+  contacts,
+}: {
+  link: { contact_id?: number | null; deal_id?: number | null };
+  onClose: () => void;
+  onSaved: () => void;
+  contacts?: Contact[];
+}) {
+  const { values, bind } = useForm({ type: "Call", summary: "", date: today(), contact_id: "" });
+  const { errors, message, busy, submit } = useSubmit(onSaved);
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const { contact_id, ...rest } = values;
+    const chosen = contacts ? { contact_id: contact_id ? Number(contact_id) : null } : {};
+    submit("/activities", "POST", { ...rest, ...link, ...chosen });
+  };
+  return (
+    <Modal title="Log activity" onClose={onClose}>
+      <form onSubmit={onSubmit} noValidate>
+        {message && <div className="form-error">{message}</div>}
+        <Field label="Type">
+          <select {...bind("type")}>
+            {ACTIVITY_TYPES.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </Field>
+        {contacts && (
+          <Field label="Contact" error={errors.contact_id}>
+            <select {...bind("contact_id")}>
+              <option value="">Choose…</option>
+              {contacts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.first_name} {c.last_name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Field label="Summary" error={errors.summary}>
+          <input {...bind("summary")} autoFocus />
+        </Field>
+        <Field label="Date" error={errors.date}>
+          <input {...bind("date")} type="date" />
+        </Field>
+        <FormActions busy={busy} onCancel={onClose} label="Log" />
+      </form>
+    </Modal>
+  );
+}
