@@ -44,7 +44,7 @@
 ### Visual design
 - Follows the brand skill. Left sidebar navigation (Dashboard, Pipeline, Deals, Contacts, Organizations), white cards on a slate canvas.
 - Stage colours: Lead slate, Qualified sky, Proposal teal, Negotiation amber, Won green, Lost red.
-- The chosen mockup lives in `docs/mockups/`.
+- Chosen look: **mockup B** (`docs/mockups/mockup-B.html`) — dark sidebar, revenue chart as the dashboard hero, KPI row, funnel and follow-ups; pipeline columns with coloured stage headers.
 
 ### Testing
 - Backend: pytest for rules R2, R5, R6, R7, R10 and the API.
