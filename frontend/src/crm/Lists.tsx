@@ -47,7 +47,11 @@ function ListPage<T extends { id: number }>({ title, path, noun, columns, defaul
     setSort((s) => ({ key, order: s.key === key && s.order === "asc" ? "desc" : "asc" }));
   async function remove(row: T) {
     if (!window.confirm(`Delete ${describe(row)}?`)) return;
-    await api(`${path}/${row.id}`, { method: "DELETE" });
+    try {
+      await api(`${path}/${row.id}`, { method: "DELETE" });
+    } catch (err) {
+      window.alert(`Could not delete: ${(err as Error).message}`);
+    }
     refresh();
   }
   return (

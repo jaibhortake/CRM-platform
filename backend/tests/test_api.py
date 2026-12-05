@@ -110,3 +110,11 @@ def test_recent_activity_excludes_future_tasks(client, deal):
     client.post("/api/activities", json={"type": "Call", "summary": "past", "date": "2020-01-01", "deal_id": deal["id"]})
     recent = [a["summary"] for a in client.get("/api/dashboard").json()["recent_activity"]]
     assert recent == ["past"]
+
+
+def test_website_must_be_http(client, org):
+    bad = {"name": "Evil", "website": "javascript:alert(1)"}
+    assert client.post("/api/organizations", json=bad).status_code == 422
+    assert client.patch(f"/api/organizations/{org['id']}", json={"website": "javascript:x"}).status_code == 422
+    ok = client.post("/api/organizations", json={"name": "Good", "website": "https://good.example"})
+    assert ok.status_code == 201

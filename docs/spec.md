@@ -3,7 +3,7 @@
 ## Part 1 — Requirements
 
 ### Records
-- **R1 Organizations**: name (required, unique), industry, website, phone, notes. List, search, add, edit, delete.
+- **R1 Organizations**: name (required, unique), industry, website (http/https only), phone, notes. List, search, add, edit, delete.
 - **R2 Delete organization** keeps its contacts and deals; they show "No organization".
 - **R3 Contacts**: first and last name (required), email, phone, title, organization (required on create), status Lead | Customer. List, search, add, edit, delete.
 - **R4 Deals**: title (required), organization (required on create), main contact (optional, must belong to the org), value in whole dollars (>= 0), stage, expected close date, notes.
@@ -38,7 +38,7 @@
 - `GET/POST /organizations`, `GET/PATCH/DELETE /organizations/{id}`, `GET /organizations/{id}/timeline`
 - Same shape for `/contacts` and `/deals`; `PATCH /deals/{id}` with `stage` applies R6 and logs the change.
 - `GET/POST /activities`, `PATCH /activities/{id}` (mark done), `DELETE /activities/{id}`
-- `GET /pipeline` (all deals for the board), `GET /dashboard`
+- `GET /pipeline` (all deals for the board), `GET /dashboard`, `GET /health`
 - List endpoints accept `q`, `sort`, `order`, `page`.
 
 ### Visual design

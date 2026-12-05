@@ -66,10 +66,17 @@ export default function Pipeline() {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor));
   const deals = (data ?? []).map((d) => (moved[d.id] ? { ...d, stage: moved[d.id] } : d));
 
+  const [moveError, setMoveError] = useState<string | null>(null);
+
   async function move(deal: Deal, stage: string) {
     if (deal.stage === stage) return;
+    setMoveError(null);
     setMoved((m) => ({ ...m, [deal.id]: stage }));
-    await api(`/deals/${deal.id}`, { method: "PATCH", body: { stage } });
+    try {
+      await api(`/deals/${deal.id}`, { method: "PATCH", body: { stage } });
+    } catch (err) {
+      setMoveError(`Could not move ${deal.title}: ${(err as Error).message}`);
+    }
     setMoved({});
     setVersion((v) => v + 1);
   }
@@ -83,7 +90,11 @@ export default function Pipeline() {
         <h1>Pipeline</h1>
         <span className="muted">Drag a deal to change its stage, or use the stage menu on the card.</span>
       </div>
-      {error && <div className="form-error">{error}</div>}
+      {(error ?? moveError) && (
+        <div className="form-error" role="alert">
+          {error ?? moveError}
+        </div>
+      )}
       <DndContext sensors={sensors} collisionDetection={dropTarget} onDragEnd={onDragEnd}>
         <div className="board">
           {STAGES.map((stage) => (

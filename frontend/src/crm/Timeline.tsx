@@ -6,7 +6,11 @@ export function Timeline({ items, onChange }: { items: Activity[] | null; onChan
   if (!items) return <div className="empty">Loading…</div>;
   if (items.length === 0) return <div className="empty">Nothing logged yet.</div>;
   async function toggle(activity: Activity) {
-    await api(`/activities/${activity.id}`, { method: "PATCH", body: { done: !activity.done } });
+    try {
+      await api(`/activities/${activity.id}`, { method: "PATCH", body: { done: !activity.done } });
+    } catch (err) {
+      window.alert(`Could not update the task: ${(err as Error).message}`);
+    }
     onChange();
   }
   return (

@@ -68,8 +68,12 @@ function useDelete(path: string, back: string, label: string) {
   const navigate = useNavigate();
   return async () => {
     if (!window.confirm(`Delete ${label}?`)) return;
-    await api(path, { method: "DELETE" });
-    navigate(back);
+    try {
+      await api(path, { method: "DELETE" });
+      navigate(back);
+    } catch (err) {
+      window.alert(`Could not delete: ${(err as Error).message}`);
+    }
   };
 }
 
@@ -126,7 +130,7 @@ export function OrganizationPage() {
         refresh={refresh}
         details={
           <>
-            <Detail label="Website">{data.website && <a href={data.website}>{data.website}</a>}</Detail>
+            <Detail label="Website">{/^https?:\/\//i.test(data.website) ? <a href={data.website}>{data.website}</a> : data.website}</Detail>
             <Detail label="Phone">{data.phone}</Detail>
             <Detail label="Notes">{data.notes}</Detail>
           </>

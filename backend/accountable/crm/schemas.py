@@ -15,12 +15,21 @@ class Text(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
+def web_address(value: str | None) -> str | None:
+    """Only http(s) websites, so a saved link can never run script (review round 1)."""
+    if value and not value.lower().startswith(("http://", "https://")):
+        raise ValueError("Website must start with http:// or https://")
+    return value
+
+
 class OrganizationIn(Text):
     name: str = Field(min_length=1, max_length=120)
     industry: str = ""
     website: str = ""
     phone: str = ""
     notes: str = ""
+
+    _website = field_validator("website")(web_address)
 
 
 class OrganizationPatch(Text):
@@ -29,6 +38,8 @@ class OrganizationPatch(Text):
     website: str | None = None
     phone: str | None = None
     notes: str | None = None
+
+    _website = field_validator("website")(web_address)
 
 
 class ContactIn(Text):
