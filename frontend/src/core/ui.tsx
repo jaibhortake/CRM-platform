@@ -64,7 +64,15 @@ export function useSubmit(onDone: () => void) {
   return { errors, message, busy, submit };
 }
 
-export function FormActions({ busy, onCancel, label = "Save" }: { busy: boolean; onCancel: () => void; label?: string }) {
+export function FormActions({
+  busy,
+  onCancel,
+  label = "Save",
+}: {
+  busy: boolean;
+  onCancel: () => void;
+  label?: string;
+}) {
   return (
     <div className="modal-actions">
       <button type="button" onClick={onCancel}>

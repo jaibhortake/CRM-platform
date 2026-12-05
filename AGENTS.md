@@ -3,6 +3,7 @@
 A sales CRM (MVP) that will grow into a business OS. Built with the AI-native SDLC.
 
 ## Where to find things (read only what the task needs)
+
 - What the product is today: `docs/spec.md`
 - The change in progress: `docs/changes/<change>/intent.md` and `plan.md`
 - Tech stack and commands: `docs/TECH_STACK.md`
@@ -13,6 +14,7 @@ A sales CRM (MVP) that will grow into a business OS. Built with the AI-native SD
 - How we work (course practices): `docs/PRACTICES.md`
 
 ## Rules
+
 - Work on a branch per change; commit after each SDLC stage. A human merges to main.
 - Change only the files the task names.
 - Run `npm run check:quick` before you finish a turn.

@@ -20,22 +20,38 @@ function useForm<T extends Record<string, unknown>>(initial: T) {
   return { values, setValues, bind };
 }
 
+/** Form values from a record, as strings, falling back to defaults for new records. */
+function initialValues<T extends Record<string, string>>(defaults: T, record?: object): T {
+  const source = (record ?? {}) as Record<string, unknown>;
+  const values = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof T)[]) {
+    const value = source[key as string];
+    if (value !== null && value !== undefined) values[key] = String(value) as T[keyof T];
+  }
+  return values;
+}
+
+/** PATCH an existing record, POST a new one. */
+function target(path: string, record?: { id: number }): [string, string] {
+  return record ? [`${path}/${record.id}`, "PATCH"] : [path, "POST"];
+}
+
+function idOrNull(value: string): number | null {
+  return value === "" ? null : Number(value);
+}
+
 function useOrganizations() {
   return useLoad<Page<Organization>>("/organizations?sort=name&page=1&q=").data?.items ?? [];
 }
 
 export function OrganizationForm({ record, onClose, onSaved }: FormProps<Organization>) {
-  const { values, bind } = useForm({
-    name: record?.name ?? "",
-    industry: record?.industry ?? "",
-    website: record?.website ?? "",
-    phone: record?.phone ?? "",
-    notes: record?.notes ?? "",
-  });
+  const { values, bind } = useForm(
+    initialValues({ name: "", industry: "", website: "", phone: "", notes: "" }, record),
+  );
   const { errors, message, busy, submit } = useSubmit(onSaved);
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    submit(record ? `/organizations/${record.id}` : "/organizations", record ? "PATCH" : "POST", values);
+    submit(...target("/organizations", record), values);
   };
   return (
     <Modal title={record ? "Edit organization" : "New organization"} onClose={onClose}>
@@ -62,22 +78,32 @@ export function OrganizationForm({ record, onClose, onSaved }: FormProps<Organiz
   );
 }
 
-export function ContactForm({ record, onClose, onSaved, organizationId }: FormProps<Contact> & { organizationId?: number }) {
+export function ContactForm({
+  record,
+  onClose,
+  onSaved,
+  organizationId,
+}: FormProps<Contact> & { organizationId?: number }) {
   const organizations = useOrganizations();
-  const { values, bind } = useForm({
-    first_name: record?.first_name ?? "",
-    last_name: record?.last_name ?? "",
-    email: record?.email ?? "",
-    phone: record?.phone ?? "",
-    title: record?.title ?? "",
-    status: record?.status ?? "Lead",
-    organization_id: String(record?.organization_id ?? organizationId ?? ""),
-  });
+  const { values, bind } = useForm(
+    initialValues(
+      {
+        first_name: "",
+        last_name: "",
+        email: "",
+        phone: "",
+        title: "",
+        status: "Lead",
+        organization_id: String(organizationId ?? ""),
+      },
+      record,
+    ),
+  );
   const { errors, message, busy, submit } = useSubmit(onSaved);
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const body = { ...values, organization_id: values.organization_id ? Number(values.organization_id) : null };
-    submit(record ? `/contacts/${record.id}` : "/contacts", record ? "PATCH" : "POST", body);
+    const body = { ...values, organization_id: idOrNull(values.organization_id) };
+    submit(...target("/contacts", record), body);
   };
   return (
     <Modal title={record ? "Edit contact" : "New contact"} onClose={onClose}>
@@ -122,15 +148,20 @@ export function ContactForm({ record, onClose, onSaved, organizationId }: FormPr
 
 export function DealForm({ record, onClose, onSaved, organizationId }: FormProps<Deal> & { organizationId?: number }) {
   const organizations = useOrganizations();
-  const { values, setValues, bind } = useForm({
-    title: record?.title ?? "",
-    value: String(record?.value ?? ""),
-    stage: record?.stage ?? "Lead",
-    close_date: record?.close_date ?? "",
-    notes: record?.notes ?? "",
-    organization_id: String(record?.organization_id ?? organizationId ?? ""),
-    contact_id: String(record?.contact_id ?? ""),
-  });
+  const { values, setValues, bind } = useForm(
+    initialValues(
+      {
+        title: "",
+        value: "",
+        stage: "Lead",
+        close_date: "",
+        notes: "",
+        organization_id: String(organizationId ?? ""),
+        contact_id: "",
+      },
+      record,
+    ),
+  );
   const contacts = useLoad<{ contacts: Contact[] }>(
     values.organization_id ? `/organizations/${values.organization_id}` : null,
   ).data;
@@ -139,12 +170,12 @@ export function DealForm({ record, onClose, onSaved, organizationId }: FormProps
     e.preventDefault();
     const body = {
       ...values,
-      value: values.value === "" ? null : Number(values.value),
+      value: idOrNull(values.value),
       close_date: values.close_date || null,
-      organization_id: values.organization_id ? Number(values.organization_id) : null,
-      contact_id: values.contact_id ? Number(values.contact_id) : null,
+      organization_id: idOrNull(values.organization_id),
+      contact_id: idOrNull(values.contact_id),
     };
-    submit(record ? `/deals/${record.id}` : "/deals", record ? "PATCH" : "POST", body);
+    submit(...target("/deals", record), body);
   };
   return (
     <Modal title={record ? "Edit deal" : "New deal"} onClose={onClose}>

@@ -48,7 +48,9 @@ def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
     for name, industry in ORGS:
         website = "https://" + name.split()[0].lower() + ".example.com"
         org_ids.append(
-            tables.insert(conn, "organizations", {"name": name, "industry": industry, "website": website})
+            tables.insert(
+                conn, "organizations", {"name": name, "industry": industry, "website": website}
+            )
         )
     contacts = []
     for i in range(20):

@@ -29,7 +29,8 @@ export function Timeline({ items, onChange }: { items: Activity[] | null; onChan
             {a.deal_title && a.deal_id && <Link to={`/deals/${a.deal_id}`}>{a.deal_title}</Link>}
             {a.type === "Task" && (
               <label style={{ marginLeft: 8 }}>
-                <input type="checkbox" checked={Boolean(a.done)} onChange={() => toggle(a)} style={{ width: "auto" }} /> Done
+                <input type="checkbox" checked={Boolean(a.done)} onChange={() => toggle(a)} style={{ width: "auto" }} />{" "}
+                Done
               </label>
             )}
           </div>

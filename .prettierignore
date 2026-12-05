@@ -1,0 +1,7 @@
+node_modules
+backend
+docs/mockups
+test-results
+playwright-report
+coverage
+package-lock.json

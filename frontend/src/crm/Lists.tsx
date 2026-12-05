@@ -80,7 +80,11 @@ function ListPage<T extends { id: number }>({ title, path, noun, columns, defaul
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.key} className={c.right ? "right" : undefined} aria-sort={sort.key === c.key ? (sort.order === "asc" ? "ascending" : "descending") : undefined}>
+                <th
+                  key={c.key}
+                  className={c.right ? "right" : undefined}
+                  aria-sort={sort.key === c.key ? (sort.order === "asc" ? "ascending" : "descending") : undefined}
+                >
                   {c.sortable ? (
                     <button onClick={() => toggleSort(c.key)}>
                       {c.label}
@@ -129,7 +133,8 @@ function ListPage<T extends { id: number }>({ title, path, noun, columns, defaul
           </button>
         </div>
       </div>
-      {editing && form({ record: editing === "new" ? undefined : editing, onClose: () => setEditing(null), onSaved: refresh })}
+      {editing &&
+        form({ record: editing === "new" ? undefined : editing, onClose: () => setEditing(null), onSaved: refresh })}
     </>
   );
 }
@@ -147,7 +152,12 @@ export function OrganizationsList() {
       describe={(o) => o.name}
       form={(props) => <OrganizationForm {...props} />}
       columns={[
-        { key: "name", label: "Name", sortable: true, render: (o) => <Link to={`/organizations/${o.id}`}>{o.name}</Link> },
+        {
+          key: "name",
+          label: "Name",
+          sortable: true,
+          render: (o) => <Link to={`/organizations/${o.id}`}>{o.name}</Link>,
+        },
         { key: "industry", label: "Industry", sortable: true, render: (o) => o.industry },
         { key: "contacts", label: "Contacts", right: true, render: (o) => o.contact_count },
         { key: "deals", label: "Deals", right: true, render: (o) => o.deal_count },
@@ -166,8 +176,22 @@ export function ContactsList() {
       describe={(c) => `${c.first_name} ${c.last_name}`}
       form={(props) => <ContactForm {...props} />}
       columns={[
-        { key: "name", label: "Name", sortable: true, render: (c) => <Link to={`/contacts/${c.id}`}>{c.first_name} {c.last_name}</Link> },
-        { key: "organization", label: "Organization", sortable: true, render: (c) => orgLink(c.organization_id, c.organization_name) },
+        {
+          key: "name",
+          label: "Name",
+          sortable: true,
+          render: (c) => (
+            <Link to={`/contacts/${c.id}`}>
+              {c.first_name} {c.last_name}
+            </Link>
+          ),
+        },
+        {
+          key: "organization",
+          label: "Organization",
+          sortable: true,
+          render: (c) => orgLink(c.organization_id, c.organization_name),
+        },
         { key: "title", label: "Title", render: (c) => c.title },
         { key: "email", label: "Email", render: (c) => c.email },
         { key: "status", label: "Status", sortable: true, render: (c) => c.status },
@@ -187,8 +211,22 @@ export function DealsList() {
       form={(props) => <DealForm {...props} />}
       columns={[
         { key: "title", label: "Deal", sortable: true, render: (d) => <Link to={`/deals/${d.id}`}>{d.title}</Link> },
-        { key: "organization", label: "Organization", sortable: true, render: (d) => orgLink(d.organization_id, d.organization_name) },
-        { key: "stage", label: "Stage", sortable: true, render: (d) => <span className="pill" style={{ background: STAGE_COLOR[d.stage] }}>{d.stage}</span> },
+        {
+          key: "organization",
+          label: "Organization",
+          sortable: true,
+          render: (d) => orgLink(d.organization_id, d.organization_name),
+        },
+        {
+          key: "stage",
+          label: "Stage",
+          sortable: true,
+          render: (d) => (
+            <span className="pill" style={{ background: STAGE_COLOR[d.stage] }}>
+              {d.stage}
+            </span>
+          ),
+        },
         { key: "value", label: "Value", sortable: true, right: true, render: (d) => money(d.value) },
         { key: "probability", label: "Probability", right: true, render: (d) => `${d.probability}%` },
         { key: "expected", label: "Expected", right: true, render: (d) => money(d.expected_revenue) },

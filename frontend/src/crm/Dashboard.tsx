@@ -44,7 +44,14 @@ function Funnel({ stages }: { stages: DashboardData["by_stage"] }) {
             {s.stage}
           </div>
           <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-            <div style={{ height: 22, width: `${Math.max(8, (s.value / widest) * 100)}%`, background: STAGE_COLOR[s.stage], borderRadius: 4 }} />
+            <div
+              style={{
+                height: 22,
+                width: `${Math.max(8, (s.value / widest) * 100)}%`,
+                background: STAGE_COLOR[s.stage],
+                borderRadius: 4,
+              }}
+            />
           </div>
           <div className="num" style={{ width: 96, textAlign: "right" }}>
             {s.count} · {compactMoney(s.value)}

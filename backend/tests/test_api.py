@@ -55,9 +55,22 @@ def test_won_rule_and_stage_log(client, contact, deal):
 
 def test_timelines(client, org, contact, deal):
     today = date.today().isoformat()
-    client.post("/api/activities", json={"type": "Call", "summary": "on deal", "date": today, "deal_id": deal["id"]})
-    client.post("/api/activities", json={"type": "Email", "summary": "on contact", "date": "2020-01-01", "contact_id": contact["id"]})
-    contact_line = [a["summary"] for a in client.get(f"/api/contacts/{contact['id']}/timeline").json()]
+    client.post(
+        "/api/activities",
+        json={"type": "Call", "summary": "on deal", "date": today, "deal_id": deal["id"]},
+    )
+    client.post(
+        "/api/activities",
+        json={
+            "type": "Email",
+            "summary": "on contact",
+            "date": "2020-01-01",
+            "contact_id": contact["id"],
+        },
+    )
+    contact_line = [
+        a["summary"] for a in client.get(f"/api/contacts/{contact['id']}/timeline").json()
+    ]
     assert contact_line == ["on deal", "on contact"]
     org_line = [a["summary"] for a in client.get(f"/api/organizations/{org['id']}/timeline").json()]
     assert org_line == ["on deal", "on contact"]
@@ -73,7 +86,10 @@ def test_activity_needs_link_and_can_be_done(client, deal):
 
 def test_list_search_sort_page(client):
     for i in range(30):
-        client.post("/api/organizations", json={"name": f"Org {i:02d}", "industry": "Retail" if i % 2 else "Food"})
+        client.post(
+            "/api/organizations",
+            json={"name": f"Org {i:02d}", "industry": "Retail" if i % 2 else "Food"},
+        )
     page2 = client.get("/api/organizations?page=2").json()
     assert page2["total"] == 30 and len(page2["items"]) == 5
     top = client.get("/api/organizations?sort=name&order=desc").json()["items"][0]
@@ -83,7 +99,10 @@ def test_list_search_sort_page(client):
 
 def test_dashboard_numbers(client, org):
     for stage, value in [("Lead", 1000), ("Proposal", 2000), ("Won", 500), ("Lost", 900)]:
-        client.post("/api/deals", json={"title": stage, "value": value, "stage": stage, "organization_id": org["id"]})
+        client.post(
+            "/api/deals",
+            json={"title": stage, "value": value, "stage": stage, "organization_id": org["id"]},
+        )
     data = client.get("/api/dashboard").json()
     assert data["open_pipeline"] == 3000
     assert data["weighted_forecast"] == 50 + 800
@@ -106,8 +125,14 @@ def test_pipeline_returns_all_deals_biggest_first(client, org):
 
 
 def test_recent_activity_excludes_future_tasks(client, deal):
-    client.post("/api/activities", json={"type": "Task", "summary": "future", "date": "2099-01-01", "deal_id": deal["id"]})
-    client.post("/api/activities", json={"type": "Call", "summary": "past", "date": "2020-01-01", "deal_id": deal["id"]})
+    client.post(
+        "/api/activities",
+        json={"type": "Task", "summary": "future", "date": "2099-01-01", "deal_id": deal["id"]},
+    )
+    client.post(
+        "/api/activities",
+        json={"type": "Call", "summary": "past", "date": "2020-01-01", "deal_id": deal["id"]},
+    )
     recent = [a["summary"] for a in client.get("/api/dashboard").json()["recent_activity"]]
     assert recent == ["past"]
 
@@ -115,6 +140,11 @@ def test_recent_activity_excludes_future_tasks(client, deal):
 def test_website_must_be_http(client, org):
     bad = {"name": "Evil", "website": "javascript:alert(1)"}
     assert client.post("/api/organizations", json=bad).status_code == 422
-    assert client.patch(f"/api/organizations/{org['id']}", json={"website": "javascript:x"}).status_code == 422
+    assert (
+        client.patch(
+            f"/api/organizations/{org['id']}", json={"website": "javascript:x"}
+        ).status_code
+        == 422
+    )
     ok = client.post("/api/organizations", json={"name": "Good", "website": "https://good.example"})
     assert ok.status_code == 201

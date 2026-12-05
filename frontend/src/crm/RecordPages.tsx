@@ -109,14 +109,28 @@ function DealRows({ deals }: { deals: Deal[] }) {
 }
 
 export function OrganizationPage() {
-  const { id, data, error, timeline, refresh } = useRecord<Organization & { contacts: Contact[]; deals: Deal[] }>("organizations");
+  const { id, data, error, timeline, refresh } = useRecord<Organization & { contacts: Contact[]; deals: Deal[] }>(
+    "organizations",
+  );
   const [dialog, setDialog] = useState<Dialog>(null);
   const remove = useDelete(`/organizations/${id}`, "/organizations", data?.name ?? "this organization");
   const done = () => {
     setDialog(null);
     refresh();
   };
-  if (!data) return <RecordShell title="" error={error} onEdit={() => {}} onDelete={() => {}} onLog={() => {}} details={null} timeline={null} refresh={refresh} />;
+  if (!data)
+    return (
+      <RecordShell
+        title=""
+        error={error}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onLog={() => {}}
+        details={null}
+        timeline={null}
+        refresh={refresh}
+      />
+    );
   return (
     <>
       <RecordShell
@@ -130,7 +144,9 @@ export function OrganizationPage() {
         refresh={refresh}
         details={
           <>
-            <Detail label="Website">{/^https?:\/\//i.test(data.website) ? <a href={data.website}>{data.website}</a> : data.website}</Detail>
+            <Detail label="Website">
+              {/^https?:\/\//i.test(data.website) ? <a href={data.website}>{data.website}</a> : data.website}
+            </Detail>
             <Detail label="Phone">{data.phone}</Detail>
             <Detail label="Notes">{data.notes}</Detail>
           </>
@@ -165,7 +181,9 @@ export function OrganizationPage() {
       {dialog === "edit" && <OrganizationForm record={data} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog === "contact" && <ContactForm organizationId={data.id} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog === "deal" && <DealForm organizationId={data.id} onClose={() => setDialog(null)} onSaved={done} />}
-      {dialog === "log" && <ActivityForm link={{}} contacts={data.contacts} onClose={() => setDialog(null)} onSaved={done} />}
+      {dialog === "log" && (
+        <ActivityForm link={{}} contacts={data.contacts} onClose={() => setDialog(null)} onSaved={done} />
+      )}
     </>
   );
 }
@@ -179,12 +197,28 @@ export function ContactPage() {
     setDialog(null);
     refresh();
   };
-  if (!data) return <RecordShell title="" error={error} onEdit={() => {}} onDelete={() => {}} onLog={() => {}} details={null} timeline={null} refresh={refresh} />;
+  if (!data)
+    return (
+      <RecordShell
+        title=""
+        error={error}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onLog={() => {}}
+        details={null}
+        timeline={null}
+        refresh={refresh}
+      />
+    );
   return (
     <>
       <RecordShell
         title={name}
-        subtitle={<>{data.title} · {orgLink(data.organization_id, data.organization_name)}</>}
+        subtitle={
+          <>
+            {data.title} · {orgLink(data.organization_id, data.organization_name)}
+          </>
+        }
         error={error}
         onEdit={() => setDialog("edit")}
         onDelete={remove}
@@ -206,7 +240,9 @@ export function ContactPage() {
         }
       />
       {dialog === "edit" && <ContactForm record={data} onClose={() => setDialog(null)} onSaved={done} />}
-      {dialog === "log" && <ActivityForm link={{ contact_id: data.id }} onClose={() => setDialog(null)} onSaved={done} />}
+      {dialog === "log" && (
+        <ActivityForm link={{ contact_id: data.id }} onClose={() => setDialog(null)} onSaved={done} />
+      )}
     </>
   );
 }
@@ -219,7 +255,19 @@ export function DealPage() {
     setDialog(null);
     refresh();
   };
-  if (!data) return <RecordShell title="" error={error} onEdit={() => {}} onDelete={() => {}} onLog={() => {}} details={null} timeline={null} refresh={refresh} />;
+  if (!data)
+    return (
+      <RecordShell
+        title=""
+        error={error}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onLog={() => {}}
+        details={null}
+        timeline={null}
+        refresh={refresh}
+      />
+    );
   return (
     <>
       <RecordShell
@@ -251,7 +299,11 @@ export function DealPage() {
       />
       {dialog === "edit" && <DealForm record={data} onClose={() => setDialog(null)} onSaved={done} />}
       {dialog === "log" && (
-        <ActivityForm link={{ deal_id: data.id, contact_id: data.contact_id }} onClose={() => setDialog(null)} onSaved={done} />
+        <ActivityForm
+          link={{ deal_id: data.id, contact_id: data.contact_id }}
+          onClose={() => setDialog(null)}
+          onSaved={done}
+        />
       )}
     </>
   );

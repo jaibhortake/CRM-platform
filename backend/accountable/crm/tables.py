@@ -1,6 +1,7 @@
 """Data access for CRM records. All SQL for the CRM lives here."""
 
 import sqlite3
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -23,36 +24,45 @@ FROM deals d
 LEFT JOIN organizations o ON o.id = d.organization_id
 LEFT JOIN contacts c ON c.id = d.contact_id"""
 
+
+@dataclass(frozen=True)
+class ListSpec:
+    select: str
+    search: tuple[str, ...]
+    sort: dict[str, str]
+    default: str
+
+
 LISTS = {
-    "organizations": {
-        "select": ORG_SELECT,
-        "search": ["o.name", "o.industry"],
-        "sort": {"name": "o.name", "industry": "o.industry", "created": "o.created_at"},
-        "default": "name",
-    },
-    "contacts": {
-        "select": CONTACT_SELECT,
-        "search": ["c.first_name", "c.last_name", "c.email", "o.name"],
-        "sort": {
+    "organizations": ListSpec(
+        select=ORG_SELECT,
+        search=("o.name", "o.industry"),
+        sort={"name": "o.name", "industry": "o.industry", "created": "o.created_at"},
+        default="name",
+    ),
+    "contacts": ListSpec(
+        select=CONTACT_SELECT,
+        search=("c.first_name", "c.last_name", "c.email", "o.name"),
+        sort={
             "name": "c.last_name || c.first_name",
             "organization": "o.name",
             "status": "c.status",
             "created": "c.created_at",
         },
-        "default": "name",
-    },
-    "deals": {
-        "select": DEAL_SELECT,
-        "search": ["d.title", "o.name"],
-        "sort": {
+        default="name",
+    ),
+    "deals": ListSpec(
+        select=DEAL_SELECT,
+        search=("d.title", "o.name"),
+        sort={
             "title": "d.title",
             "value": "d.value",
             "stage": "d.stage",
             "close_date": "d.close_date",
             "organization": "o.name",
         },
-        "default": "title",
-    },
+        default="title",
+    ),
 }
 
 
@@ -72,11 +82,11 @@ def list_records(
     spec = LISTS[kind]
     where, params = "", []
     if q:
-        where = " WHERE " + " OR ".join(f"{col} LIKE ?" for col in spec["search"])
-        params = [f"%{q}%"] * len(spec["search"])
-    column = spec["sort"].get(sort or spec["default"], spec["sort"][spec["default"]])
+        where = " WHERE " + " OR ".join(f"{col} LIKE ?" for col in spec.search)
+        params = [f"%{q}%"] * len(spec.search)
+    column = spec.sort.get(sort or spec.default, spec.sort[spec.default])
     direction = "DESC" if order == "desc" else "ASC"
-    base = f"{spec['select']}{where}"
+    base = f"{spec.select}{where}"
     total = conn.execute(f"SELECT COUNT(*) FROM ({base})", params).fetchone()[0]
     rows = conn.execute(
         f"{base} ORDER BY {column} COLLATE NOCASE {direction}, 1 LIMIT ? OFFSET ?",
@@ -182,9 +192,7 @@ def dashboard(conn: sqlite3.Connection, today: date) -> dict[str, Any]:
     revenue = [
         {
             "month": start.strftime("%b"),
-            "value": sum(
-                d["value"] for d in won if d["close_date"][:7] == start.strftime("%Y-%m")
-            ),
+            "value": sum(d["value"] for d in won if d["close_date"][:7] == start.strftime("%Y-%m")),
         }
         for start in _month_starts(today, 6)
     ]

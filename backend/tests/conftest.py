@@ -29,5 +29,10 @@ def contact(client, org):
 
 @pytest.fixture
 def deal(client, org, contact):
-    body = {"title": "Big deal", "value": 1000, "organization_id": org["id"], "contact_id": contact["id"]}
+    body = {
+        "title": "Big deal",
+        "value": 1000,
+        "organization_id": org["id"],
+        "contact_id": contact["id"],
+    }
     return client.post("/api/deals", json=body).json()
