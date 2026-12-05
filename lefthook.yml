@@ -1,0 +1,10 @@
+# Git pre-commit hook: formatting, lint, types and secrets on every commit (tests run in CI and the agent hook).
+pre-commit:
+  parallel: true
+  commands:
+    format-and-lint:
+      run: npm run lint --silent
+    types:
+      run: npm run typecheck --silent
+    secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
