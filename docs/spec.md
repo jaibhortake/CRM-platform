@@ -38,7 +38,7 @@
 - `GET/POST /organizations`, `GET/PATCH/DELETE /organizations/{id}`, `GET /organizations/{id}/timeline`
 - Same shape for `/contacts` and `/deals`; `PATCH /deals/{id}` with `stage` applies R6 and logs the change.
 - `GET/POST /activities`, `PATCH /activities/{id}` (mark done), `DELETE /activities/{id}`
-- `GET /dashboard`
+- `GET /pipeline` (all deals for the board), `GET /dashboard`
 - List endpoints accept `q`, `sort`, `order`, `page`.
 
 ### Visual design
