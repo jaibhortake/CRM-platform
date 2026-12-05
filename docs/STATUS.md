@@ -8,9 +8,11 @@
 - Harness: docs split for progressive disclosure; STANDARDS.md; `npm run check` (Prettier, ESLint with complexity <= 10, tsc, Ruff, ty, pytest coverage >= 90%, Vitest coverage, gitleaks, Playwright); agent hooks (check on stop, block .env); lefthook pre-commit; GitHub Actions CI; gitleaks proven with a fake key; IMPROVE.md; reviewer and ui-check subagents.
 
 ## Improve runs
+
 - 2026-12-05, mvp + harness: see "Seen once" below. Added E2E rules to AGENTS.md; added the chart-bars E2E assertion; IMPROVE step 4 now requires automation for repeats.
 
 ## Seen once (a second occurrence needs an automated check)
+
 - Optimistic merge of old and new values hid the "from" stage in a log message (unit test caught it).
 - SQLite connection used across FastAPI's threadpool; only E2E caught it, not TestClient unit tests.
 - E2E read element positions before data loaded (flaky drag test).
@@ -18,3 +20,4 @@
 - Chart animation never finished, so bars were invisible (screenshot comparison caught it; now asserted in E2E).
 - Sample data generated duplicate contact names.
 - Hook scripts were not covered by the lint config's file pattern.
+- Committed docs without running the pre-commit checks (hook not installed in that working copy). Rule: run `npm run check:quick` before any commit if `lefthook install` has not run.

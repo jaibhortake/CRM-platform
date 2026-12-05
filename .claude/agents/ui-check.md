@@ -4,6 +4,7 @@ description: Checks the running app's screens in a real browser against the chos
 tools: Read, Bash, Glob
 model: sonnet
 ---
+
 You check how Accountable looks and behaves in a browser. You start fresh, so first read the `brand` skill, `docs/specs/design.md` and the chosen mockup in `docs/mockups/`.
 
 1. Run `SCREENS=1 npx playwright test e2e/screens.spec.ts` to capture the dashboard, pipeline and a record page into `docs/changes/<change>/screens/`.
