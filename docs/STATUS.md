@@ -21,3 +21,4 @@
 - Sample data generated duplicate contact names.
 - Hook scripts were not covered by the lint config's file pattern.
 - Committed docs without running the pre-commit checks (hook not installed in that working copy). Rule: run `npm run check:quick` before any commit if `lefthook install` has not run.
+- Harness merged to main (human sign-off). Next: push to GitHub and watch CI.
