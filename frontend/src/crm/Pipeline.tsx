@@ -1,4 +1,16 @@
-import { DndContext, KeyboardSensor, PointerSensor, pointerWithin, rectIntersection, type CollisionDetection, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  pointerWithin,
+  rectIntersection,
+  type CollisionDetection,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Deal } from "../core/api";
@@ -14,9 +26,18 @@ const dropTarget: CollisionDetection = (args) => {
 
 function DealCard({ deal, onMove }: { deal: Deal; onMove: (deal: Deal, stage: string) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: deal.id, data: deal });
-  const style = transform ? { transform: `translate(${transform.x}px, ${transform.y}px)`, zIndex: 10, position: "relative" as const } : undefined;
+  const style = transform
+    ? { transform: `translate(${transform.x}px, ${transform.y}px)`, zIndex: 10, position: "relative" as const }
+    : undefined;
   return (
-    <div ref={setNodeRef} style={style} className={`deal-card${isDragging ? " dragging" : ""}`} data-testid={`deal-${deal.id}`} {...listeners} {...attributes}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`deal-card${isDragging ? " dragging" : ""}`}
+      data-testid={`deal-${deal.id}`}
+      {...listeners}
+      {...attributes}
+    >
       <div style={{ fontWeight: 600 }}>
         <Link to={`/deals/${deal.id}`} onPointerDown={(e) => e.stopPropagation()}>
           {deal.title}
@@ -41,11 +62,24 @@ function DealCard({ deal, onMove }: { deal: Deal; onMove: (deal: Deal, stage: st
   );
 }
 
-function Column({ stage, deals, onMove }: { stage: string; deals: Deal[]; onMove: (deal: Deal, stage: string) => void }) {
+function Column({
+  stage,
+  deals,
+  onMove,
+}: {
+  stage: string;
+  deals: Deal[];
+  onMove: (deal: Deal, stage: string) => void;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const total = deals.reduce((sum, d) => sum + d.value, 0);
   return (
-    <section ref={setNodeRef} className={`column${isOver ? " over" : ""}`} aria-label={`${stage} column`} data-testid={`column-${stage}`}>
+    <section
+      ref={setNodeRef}
+      className={`column${isOver ? " over" : ""}`}
+      aria-label={`${stage} column`}
+      data-testid={`column-${stage}`}
+    >
       <div className="column-head" style={{ background: STAGE_COLOR[stage] }}>
         <b>{stage}</b>
         <span className="num" data-testid={`total-${stage}`}>
@@ -63,7 +97,10 @@ export default function Pipeline() {
   const [version, setVersion] = useState(0);
   const { data, error } = useLoad<Deal[]>("/pipeline", version);
   const [moved, setMoved] = useState<Record<number, string>>({});
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
   const deals = (data ?? []).map((d) => (moved[d.id] ? { ...d, stage: moved[d.id] } : d));
 
   const [moveError, setMoveError] = useState<string | null>(null);

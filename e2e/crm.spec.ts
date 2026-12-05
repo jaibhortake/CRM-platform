@@ -22,7 +22,15 @@ test("every page loads without console errors", async ({ page }) => {
 
 test("dashboard shows the numbers a salesperson needs", async ({ page }) => {
   await page.goto("/");
-  for (const label of ["Open pipeline", "Weighted forecast", "Won this month", "Open deals", "Sales funnel", "Next follow-ups", "Recent activity"]) {
+  for (const label of [
+    "Open pipeline",
+    "Weighted forecast",
+    "Won this month",
+    "Open deals",
+    "Sales funnel",
+    "Next follow-ups",
+    "Recent activity",
+  ]) {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(page.getByLabel("Sales funnel").getByText("Negotiation")).toBeVisible();

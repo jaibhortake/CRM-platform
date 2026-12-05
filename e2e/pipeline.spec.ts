@@ -56,7 +56,9 @@ test("navigation works with the keyboard and shows a focus ring", async ({ page 
 
 test("a failed move puts the card back and explains why", async ({ page }) => {
   await page.route("**/api/deals/*", (route) =>
-    route.request().method() === "PATCH" ? route.fulfill({ status: 500, body: JSON.stringify({ detail: "Server unavailable" }) }) : route.continue(),
+    route.request().method() === "PATCH"
+      ? route.fulfill({ status: 500, body: JSON.stringify({ detail: "Server unavailable" }) })
+      : route.continue(),
   );
   await page.goto("/pipeline");
   const card = page.getByTestId("column-Lead").locator(".deal-card").first();

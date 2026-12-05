@@ -1,4 +1,5 @@
 # Tech stack
+
 - Frontend: React + TypeScript (Vite), in `frontend/`. Unit tests: Vitest.
 - Backend: Python 3.12+ with FastAPI and SQLite, managed by uv, in `backend/`. Unit tests: pytest.
 - End-to-end tests: Playwright.

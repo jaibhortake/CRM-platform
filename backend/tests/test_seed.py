@@ -7,7 +7,10 @@ def test_seed_and_empty(tmp_path, monkeypatch):
     conn = connect()
     migrate(conn)
     seed(conn)
-    counts = [conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("organizations", "contacts", "deals", "activities")]
+    counts = [
+        conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+        for t in ("organizations", "contacts", "deals", "activities")
+    ]
     assert counts == [8, 20, 30, 60]
     reset(conn)
     assert conn.execute("SELECT COUNT(*) FROM deals").fetchone()[0] == 0

@@ -13,7 +13,11 @@ export function compactMoney(value: number): string {
 export function shortDate(iso: string | null): string {
   if (!iso) return "—";
   const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export function today(): string {
