@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const LINKS = [
   ["/", "Dashboard"],
   ["/pipeline", "Pipeline"],
+  ["/health", "Health"],
   ["/deals", "Deals"],
   ["/contacts", "Contacts"],
   ["/organizations", "Organizations"],

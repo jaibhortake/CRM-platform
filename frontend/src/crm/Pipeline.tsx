@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { api, type Deal } from "../core/api";
 import { compactMoney, money } from "../core/format";
 import { useLoad } from "../core/ui";
+import { HealthFlags } from "./HealthFlags";
 import { STAGE_COLOR, STAGES } from "./stages";
 
 /** Drop where the pointer is; fall back to overlap for keyboard dragging. */
@@ -47,6 +48,7 @@ function DealCard({ deal, onMove }: { deal: Deal; onMove: (deal: Deal, stage: st
       <div className="num" style={{ marginTop: 6 }}>
         {money(deal.value)}
       </div>
+      <HealthFlags flags={deal.flags} />
       <select
         aria-label={`Move ${deal.title} to stage`}
         value={deal.stage}

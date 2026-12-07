@@ -3,7 +3,7 @@
 ## 1. Files that change
 
 - New: `backend/accountable/core/migrations/002_stage_history.sql` (table + backfill), `backend/accountable/crm/health.py` (flags, ranking, calibration), `backend/tests/test_health.py`, `frontend/src/crm/Health.tsx`, `frontend/src/crm/HealthFlags.tsx`, `e2e/health.spec.ts`.
-- Changed: `crm/routes.py` (record history on create and stage change; `GET /health`; flags on `GET /pipeline`), `crm/seed.py` (realistic stage histories and dates), `App.tsx` and `core/Layout.tsx` (route + nav), `crm/Pipeline.tsx` (flag chips), `api.ts` (types), the fake API and component tests, `docs/STATUS.md`.
+- Changed: `crm/routes.py` (record history on create and stage change; `GET /pipeline-health`; flags on `GET /pipeline`), `crm/seed.py` (realistic stage histories and dates), `App.tsx` and `core/Layout.tsx` (route + nav), `crm/Pipeline.tsx` (flag chips), `api.ts` (types), the fake API and component tests, `docs/STATUS.md`.
 
 ## 2. Order of work
 
@@ -12,7 +12,7 @@
 | P1    | Migration 002: `stage_history(deal_id, stage, entered_at)`, backfilled from existing deals                                       | R15           |
 | P2    | Record history on deal create and on every stage change                                                                          | R15           |
 | P3    | `health.py`: flags (quiet, overdue, stuck), ranking, calibration, verdict; constants for 14 / 30 / 5                             | R16, R17, R18 |
-| P4    | API: `GET /health`; `GET /pipeline` deals carry `flags`                                                                          | R16–R18       |
+| P4    | API: `GET /pipeline-health` (`/health` is already the liveness check); `GET /pipeline` deals carry `flags`                       | R16–R18       |
 | P5    | Seed: each deal walks Lead → its stage with dated history; closed deals end Won/Lost, so calibration has data                    | R13, R18      |
 | P6    | Frontend: Health page (mockup C: calibration bars with assumed marker, verdict, ranked table), nav link, chips on pipeline cards | R17, R18      |
 | P7    | Tests: pytest, Vitest (fake API), Playwright; `npm run check` green                                                              | all           |

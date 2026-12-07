@@ -42,6 +42,6 @@ def migrate(conn: sqlite3.Connection) -> None:
 
 
 def reset(conn: sqlite3.Connection) -> None:
-    for table in ("activities", "deals", "contacts", "organizations"):
+    for table in ("stage_history", "activities", "deals", "contacts", "organizations"):
         conn.execute(f"DELETE FROM {table}")
     conn.commit()

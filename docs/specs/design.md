@@ -11,7 +11,7 @@
 - `GET/POST /organizations`, `GET/PATCH/DELETE /organizations/{id}`, `GET /organizations/{id}/timeline`
 - Same shape for `/contacts` and `/deals`; `PATCH /deals/{id}` with `stage` applies R6 and logs the change.
 - `GET/POST /activities`, `PATCH /activities/{id}` (mark done), `DELETE /activities/{id}`
-- `GET /health` (flagged open deals, ranked, and the calibration table), `GET /pipeline` (all deals for the board, each with its health flags), `GET /dashboard`, `GET /health`
+- `GET /pipeline-health` (flagged open deals, ranked, and the calibration table; `/health` stays the liveness check), `GET /pipeline` (all deals for the board, each with its health flags), `GET /dashboard`, `GET /health`
 - List endpoints accept `q`, `sort`, `order`, `page`.
 
 ## Visual design

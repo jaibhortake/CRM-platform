@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from accountable.core.db import transaction
-from accountable.crm import tables
+from accountable.crm import health, tables
 from accountable.crm.schemas import (
     ActivityIn,
     ActivityPatch,
@@ -179,6 +179,7 @@ def apply_stage_change(
             "contact_id": None,
         },
     )
+    health.record_stage(conn, deal["id"], stage, date.today())
     if stage != "Won":
         return {}
     if deal["contact_id"]:
@@ -201,12 +202,19 @@ def create_deal(body: DealIn, conn: Db):
             tables.update(conn, "contacts", body.contact_id, {"status": "Customer"})
     values["close_date"] = values["close_date"].isoformat() if values["close_date"] else None
     deal_id = tables.insert(conn, "deals", values)
+    health.record_stage(conn, deal_id, body.stage, date.today())
     return tables.get_deal(conn, deal_id)
 
 
 @router.get("/pipeline")
 def get_pipeline(conn: Db):
-    return tables.pipeline(conn)
+    flags = health.flags_by_deal(conn, date.today())
+    return [deal | {"flags": flags.get(deal["id"], [])} for deal in tables.pipeline(conn)]
+
+
+@router.get("/pipeline-health")
+def get_health(conn: Db):
+    return health.health_report(conn, date.today())
 
 
 @router.get("/deals/{deal_id}")

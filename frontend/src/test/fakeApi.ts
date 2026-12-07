@@ -128,6 +128,32 @@ function dashboard(db: Db, enrich: Record<string, (r: Row) => Row>): Reply {
   ];
 }
 
+function pipelineHealth(db: Db, enrich: Record<string, (r: Row) => Row>): Reply {
+  return [
+    200,
+    {
+      flagged: [
+        {
+          ...enrich.deals(db.deals[0]),
+          flags: [
+            { kind: "Overdue", days: 3 },
+            { kind: "Stuck", days: 40 },
+          ],
+        },
+        { ...enrich.deals({ ...db.deals[1], organization_id: null }), flags: [{ kind: "Quiet", days: 15 }] },
+      ],
+      open_deals: 2,
+      value_at_risk: 1500,
+      verdict: "Too pessimistic: deals win more often than we assume",
+      calibration: [
+        { stage: "Lead", assumed: 5, closed: 8, real: 25, gap: 20, suggested: 25 },
+        { stage: "Negotiation", assumed: 70, closed: 2, real: null, gap: null, suggested: null },
+      ],
+      thresholds: { quiet_days: 14, stuck_days: 30, min_closed: 5 },
+    },
+  ];
+}
+
 function listRows(table: Row[], query: string, enrich: (r: Row) => Row): Reply {
   const params = new URLSearchParams(query);
   const q = (params.get("q") ?? "").toLowerCase();
@@ -158,7 +184,9 @@ function route(db: Db, method: string, path: string, body: Record<string, unknow
   const [kind, idText, sub] = pathname.split("/").filter(Boolean);
   const enrich = enricher(db);
   if (kind === "dashboard") return dashboard(db, enrich);
-  if (kind === "pipeline") return [200, db.deals.map(enrich.deals)];
+  if (kind === "pipeline")
+    return [200, db.deals.map((d) => ({ ...enrich.deals(d), flags: d.id === 1 ? [{ kind: "Quiet", days: 20 }] : [] }))];
+  if (kind === "pipeline-health") return pipelineHealth(db, enrich);
   if (!db[kind]) return [404, { detail: "Not found" }];
   if (sub === "timeline")
     return [200, db.activities.filter(timelineFilter(db, kind, Number(idText))).map(enrich.activities)];
