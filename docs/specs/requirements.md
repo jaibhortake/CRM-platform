@@ -1,4 +1,4 @@
-# Requirements (R1–R14, Q1–Q3)
+# Requirements (R1–R18, Q1–Q3)
 
 ## Records
 
@@ -18,9 +18,16 @@
 - **R11 Lists** for organizations, contacts and deals: search box, sortable columns, pagination (25 per page).
 - **R12 Log activity** from any record page.
 
+## Pipeline health and calibration
+
+- **R15 Stage history**: every stage change (and a deal's creation stage) is recorded with its date. Days in stage = today minus the date the deal entered its current stage.
+- **R16 Health flags** for open deals (Lead–Negotiation): _Quiet_ (no activity on the deal or its contact for 14+ days; a deal with no activity counts from its creation), _Overdue_ (close date before today), _Stuck_ (30+ days in the current stage). Thresholds are named constants.
+- **R17 Health ranking**: flagged deals sorted by number of flags, then by expected revenue, highest first; each row shows its flags with the numbers behind them (e.g. "Quiet: 21 days"). Open deals are flagged on the pipeline board with a badge listing their flags.
+- **R18 Calibration**: for each open stage, real win rate = Won ÷ (Won + Lost) among closed deals whose history includes that stage. Show assumed %, real %, closed-deal count, difference in points, and a suggested % (the real rate rounded to the nearest 5). Fewer than 5 closed deals → "Not enough data (n)". Suggestions only: probabilities never change automatically.
+
 ## Data and running
 
-- **R13** `npm run dev` starts backend and frontend; first run seeds sample data (8 orgs, 20 contacts, 30 deals, 60 activities).
+- **R13** `npm run dev` starts backend and frontend; first run seeds sample data (8 orgs, 20 contacts, 30 deals, 60 activities, and a stage history for every deal).
 - **R14** `npm run seed` resets to sample data; `npm run empty` resets to an empty database.
 
 ## Quality

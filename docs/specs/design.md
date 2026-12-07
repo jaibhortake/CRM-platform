@@ -2,7 +2,7 @@
 
 ## Architecture
 
-- `backend/` FastAPI app, SQLite via the standard `sqlite3` module with a small migrations runner. Package layout: `accountable/core` (db, migrations, settings), `accountable/crm` (tables, schemas, routes, rules), `accountable/main.py`.
+- `backend/` FastAPI app, SQLite via the standard `sqlite3` module with a small migrations runner. Package layout: `accountable/core` (db, migrations, settings), `accountable/crm` (tables, schemas, routes, rules, health), `accountable/main.py`.
 - `frontend/` React + TypeScript + Vite, React Router, @dnd-kit for drag and drop, Recharts for charts. Layout: `src/core` (api client, layout, ui kit), `src/crm` (pages and components).
 - The Vite dev server proxies `/api` to the backend on port 8000.
 
@@ -11,7 +11,7 @@
 - `GET/POST /organizations`, `GET/PATCH/DELETE /organizations/{id}`, `GET /organizations/{id}/timeline`
 - Same shape for `/contacts` and `/deals`; `PATCH /deals/{id}` with `stage` applies R6 and logs the change.
 - `GET/POST /activities`, `PATCH /activities/{id}` (mark done), `DELETE /activities/{id}`
-- `GET /pipeline` (all deals for the board), `GET /dashboard`, `GET /health`
+- `GET /health` (flagged open deals, ranked, and the calibration table), `GET /pipeline` (all deals for the board, each with its health flags), `GET /dashboard`, `GET /health`
 - List endpoints accept `q`, `sort`, `order`, `page`.
 
 ## Visual design
