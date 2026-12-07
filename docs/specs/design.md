@@ -26,3 +26,8 @@
 - Frontend: Vitest for formatting and components.
 - E2E: Playwright for list/search, add/edit/delete, drag to Won, timelines, the dashboard, and the console-error check.
 - A human runs through the success criteria at the end.
+
+## Health page (pipeline-health change)
+
+- Chosen look: **mockup C** (`docs/changes/pipeline-health/mockups/health-C.html`). The product owner chose it because the forecast question comes first: each stage shows a bar for the real win rate with an orange marker at the assumed probability, the closed-deal count, and the suggestion; then a "Needs attention, worst first" table with coloured flag chips (Overdue red, Quiet amber, Stuck blue).
+- "Health" sits in the sidebar between Pipeline and Deals. Pipeline cards for flagged deals show the same chips.
