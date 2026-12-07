@@ -23,3 +23,4 @@ A sales CRM (MVP) that will grow into a business OS. Built with the AI-native SD
 - In E2E tests, wait for the data to render before reading positions or totals.
 - After a UI change, use the `ui-check` subagent; before a merge, use the `reviewer` subagent.
 - At the end of each change, follow `docs/IMPROVE.md`.
+- Never undo work with git (`reset --hard`, `checkout --`, `restore`) while there are uncommitted changes; revert your own edits instead. (Seen twice: in the course's dark-mode change and in our gaps fix.)

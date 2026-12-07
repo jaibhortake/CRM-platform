@@ -1,10 +1,27 @@
-# Git pre-commit hook: formatting, lint, types and secrets on every commit (tests run in CI and the agent hook).
+# Git pre-commit hook (as in the course): first format the staged files and re-stage the fixes,
+# then lint, type-check and look for secrets. Tests are left to npm run check and CI, so commits stay quick.
 pre-commit:
-  parallel: true
-  commands:
-    format-and-lint:
-      run: npm run lint --silent
-    types:
-      run: npm run typecheck --silent
-    secrets:
-      run: gitleaks git --pre-commit --staged --no-banner --redact
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "*.py"
+            root: backend/
+            run: uv run ruff check --select I --fix --quiet {staged_files} && uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run lint --silent
+          - name: types
+            run: npm run typecheck --silent
+          - name: secrets
+            run: gitleaks git --pre-commit --staged --no-banner --redact

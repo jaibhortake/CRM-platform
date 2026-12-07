@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type FieldErrors } from "./api";
 
 export function useLoad<T>(path: string | null, version = 0) {
@@ -18,14 +18,19 @@ export function useLoad<T>(path: string | null, version = 0) {
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  // An accessible dialog moves focus inside itself when it opens, instead of autoFocus on a field.
+  useEffect(() => {
+    dialog.current?.querySelector<HTMLElement>("input, select, textarea, button")?.focus();
+  }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card modal" role="dialog" aria-modal="true" aria-label={title}>
+    <div role="presentation" className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={dialog} className="card modal" role="dialog" aria-modal="true" aria-label={title}>
         <h1 style={{ marginBottom: 16 }}>{title}</h1>
         {children}
       </div>

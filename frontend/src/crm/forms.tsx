@@ -58,7 +58,7 @@ export function OrganizationForm({ record, onClose, onSaved }: FormProps<Organiz
       <form onSubmit={onSubmit} noValidate>
         {message && <div className="form-error">{message}</div>}
         <Field label="Name" error={errors.name}>
-          <input {...bind("name")} autoFocus />
+          <input {...bind("name")} />
         </Field>
         <Field label="Industry">
           <input {...bind("industry")} />
@@ -110,7 +110,7 @@ export function ContactForm({
       <form onSubmit={onSubmit} noValidate>
         {message && <div className="form-error">{message}</div>}
         <Field label="First name" error={errors.first_name}>
-          <input {...bind("first_name")} autoFocus />
+          <input {...bind("first_name")} />
         </Field>
         <Field label="Last name" error={errors.last_name}>
           <input {...bind("last_name")} />
@@ -182,7 +182,7 @@ export function DealForm({ record, onClose, onSaved, organizationId }: FormProps
       <form onSubmit={onSubmit} noValidate>
         {message && <div className="form-error">{message}</div>}
         <Field label="Title" error={errors.title}>
-          <input {...bind("title")} autoFocus />
+          <input {...bind("title")} />
         </Field>
         <Field label="Organization" error={errors.organization_id}>
           <select
@@ -272,7 +272,7 @@ export function ActivityForm({
           </Field>
         )}
         <Field label="Summary" error={errors.summary}>
-          <input {...bind("summary")} autoFocus />
+          <input {...bind("summary")} />
         </Field>
         <Field label="Date" error={errors.date}>
           <input {...bind("date")} type="date" />
