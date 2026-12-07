@@ -8,6 +8,7 @@ test.beforeEach(() => reseed());
 for (const [name, path, ready] of [
   ["dashboard", "/", "Sales funnel"],
   ["pipeline", "/pipeline", "Lead"],
+  ["health", "/health", "Needs attention, worst first"],
   ["organization", "/organizations", "Atlas Logistics"],
 ] as const) {
   test(`screenshot ${name}`, async ({ page }) => {
@@ -19,6 +20,9 @@ for (const [name, path, ready] of [
       await page.getByLabel("Timeline").waitFor();
     }
     await page.waitForTimeout(2500);
-    await page.screenshot({ path: `docs/changes/mvp/screens/app-${name}.png`, fullPage: name !== "pipeline" });
+    await page.screenshot({
+      path: `${process.env.SCREENS_DIR ?? "docs/changes/mvp/screens"}/app-${name}.png`,
+      fullPage: name !== "pipeline",
+    });
   });
 }
