@@ -105,9 +105,9 @@ Instead of writing user stories, the **agent interviewed the product owner** abo
 3. **Standards, enforced by tools**:
    - `docs/STANDARDS.md` holds our taste: delete dead code, no premature abstractions, comment the why.
    - `npm run check` enforces the rest:
-     - Prettier, ESLint (complexity ≤ 10) and tsc for the frontend.
+     - Prettier, ESLint (TypeScript, React Hooks and accessibility rules, complexity ≤ 10) and tsc for the frontend.
      - Ruff and ty for the backend.
-     - Test coverage ≥ 90% for the backend.
+     - Test coverage ≥ 90% for the backend and ≥ 80% for the frontend (component tests against an in-memory fake API).
      - Gitleaks.
      - The full Playwright suite.
    - Agents don't mind strict rules: the complexity check made the agent refactor three form components.
@@ -172,3 +172,149 @@ npm run format       # auto-fix formatting
 ## 8. Explaining it in one minute
 
 > We treated the coding agent as a fast but fallible engineer and put a process and a harness around it. Humans own the intent, the judgment calls, the taste and the sign-off. Each of the six SDLC stages produced a document and a commit, so the repo itself is the agent's memory. Quality isn't left to review alone: standards are baked into hooks and CI, so the agent can't finish, commit or merge code that fails them. Every mistake is turned into a better harness.
+
+## 9. Playbook: use this approach on your own project
+
+Follow these steps with Claude Code (or Codex, Copilot, Cursor: same prompts). Lines in `code` blocks starting with `git`/`npm` are terminal commands; the quoted blocks are what you tell the agent. Commit after every stage.
+
+### Step 0: Set up once
+
+1. Install: Git, Node 22+, Python with [uv](https://docs.astral.sh/uv/), [gitleaks](https://github.com/gitleaks/gitleaks) (`winget install -e --id Gitleaks.Gitleaks` or `brew install gitleaks`), VS Code and your coding agent (`npm install -g @anthropic-ai/claude-code`).
+2. Create the repo and the agent's memory:
+
+   ```
+   mkdir my-app && cd my-app && git init -b main
+   mkdir -p docs/changes .claude/skills/brand
+   ```
+
+3. Tell the agent:
+
+   > Create a short AGENTS.md that only points to other docs (progressive disclosure): docs/spec.md for what the product is, docs/changes/<branch>/ for the current change's intent.md and plan.md, docs/TECH_STACK.md, docs/STATUS.md (update it when you finish work), and the brand skill for UI work. Then write docs/TECH_STACK.md with: <your stack>, one-command scripts `npm run dev`, `npm test`, `npm run seed`, and the test tools <your unit and E2E tools>.
+
+4. Optional but taught in the course: `claude mcp add -s project playwright -- npx @playwright/mcp@latest` (lets the agent drive a browser), and a brand skill in `.claude/skills/brand/SKILL.md` (colours, type, tone).
+5. Keep your personal `~/.claude/CLAUDE.md` tiny so every teammate's agent behaves the same.
+
+### Step 1: Plan (product owner hat: intent)
+
+```
+git checkout -b <change-name>
+```
+
+Write 5–10 rough lines about the problem into `docs/changes/<change-name>/intent.md` (problem, outcome, users, constraints). Then:
+
+> Read docs/changes/<change-name>/intent.md and interview me about anything unclear or missing: scope, users, constraints and what success looks like. Then update intent.md with my answers and add success criteria, including one that checks the original problem is solved.
+
+Answer every question; override its recommendation where you disagree. Read the diff yourself.
+
+```
+git add . && git commit -m "Plan: intent.md agreed"
+```
+
+### Step 2: Design (product owner hat: taste)
+
+> Read the intent and write docs/spec.md with the requirements (numbered) and the design. Use the brand skill. List any concerns and decisions at the top.
+
+Answer the concerns, then `git commit -am "Design: spec.md"`.
+
+> Make three different mockups of the main screens as HTML files in docs/mockups/, following spec.md and the brand skill. Take a screenshot of each with Playwright and save it beside the HTML.
+
+Pick one (or combine), then:
+
+> Record my choice of mockup <X> and my reasons in docs/spec.md.
+
+```
+git add . && git commit -m "Design: chosen mockup"
+```
+
+### Step 3: Build (engineer hat: judgment)
+
+> Read the intent and docs/spec.md and write docs/changes/<change-name>/plan.md with four sections: Files that change, Order of work (in phases), Risks, and Proof (the unit and end-to-end tests). Include a table mapping every spec requirement to the phase that builds it and the test that proves it. Don't write any code yet.
+
+Challenge it before any code exists, for example:
+
+> What could this break? Which step is riskiest? What did you decide against? Is the package structure a good foundation without over-engineering?
+
+```
+git add . && git commit -m "Build: plan.md"
+```
+
+Start a fresh context (`/clear`), check `git branch` shows your branch, then:
+
+> Implement docs/changes/<change-name>/plan.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
+
+```
+git add . && git commit -m "Build: <change-name>"
+```
+
+### Step 4: Test (engineer + QA hat)
+
+> Make sure npm test runs all the unit and end-to-end tests and fails if any fail. Add it to AGENTS.md, run it, fix failures until it passes, and show me the output.
+
+> Start the app, use Playwright to compare it with the chosen mockup, and fix what differs. Show me the screenshots.
+
+Run `npm test` yourself, open the app, and check every success criterion in the intent.
+
+```
+git add . && git commit -m "Test: check command"
+```
+
+### Step 5: Deploy (reviewer + release manager hat: accountability)
+
+Write `docs/REVIEW.md` **yourself** (passes for bugs, security, matches spec/plan; what counts as Important; at most 5 nits). Then `/clear` and:
+
+> Review this branch against main with docs/REVIEW.md. Report only, skip style.
+
+> Fix the Important findings and add tests for them.
+
+Repeat the review until it is clean. Then you, not the agent, merge:
+
+```
+git add . && git commit -m "Deploy: review fixes"
+git checkout main && git merge <change-name> && git branch -d <change-name>
+git push origin main
+```
+
+### Step 6: Maintain (product owner hat)
+
+Use the app like a real user, then:
+
+> Here's what I noticed using the app: <notes>. Add these to docs/STATUS.md under Ideas for later, one line each.
+
+Each idea becomes the intent for the next change: back to Step 1.
+
+### Step 7: Build the harness once (its own branch, `git checkout -b harness`)
+
+Give these prompts one at a time and commit after each:
+
+1. > Reorganize the docs ready for future changes: keep docs/spec.md as the living description of the whole product (split details into docs/specs/ when it grows), put each change's intent.md and plan.md in docs/changes/<branch>/, and update AGENTS.md to read spec.md first and only the current change's folder.
+2. Write `docs/STANDARDS.md` yourself (your coding taste), then:
+   > Point to docs/STANDARDS.md from AGENTS.md and add a line to docs/REVIEW.md to check changes against it.
+3. > Add npm run check, which runs and fails on: Prettier and ESLint (TypeScript, React Hooks and accessibility rules); ruff format and ruff check; a maximum cyclomatic complexity per function; tsc and ty; gitleaks across the repo; npm test with unit coverage of at least 80%. Add npm run check:quick without the end-to-end tests, and npm run format. Fix what the checks find without weakening any rule; ask me before changing a rule.
+4. > Add three hooks: a lefthook pre-commit hook that formats the staged files, then runs lint, types and gitleaks (no tests); an agent Stop hook that runs npm run check:quick and sends failures back to you, blocking only once; and an agent hook that blocks any edit to .env. Test each one and tell me how you tested it.
+5. > Add .github/workflows/ci.yml with one job that runs on every push to any branch: install the gitleaks CLI and scan every commit first, then install Node and uv and run npm run check; upload the Playwright report if it fails. Use exact versions of actions that exist.
+   > Then push a branch and **watch the Actions tab until it is green**.
+6. Prove the secret scan: on a throwaway branch add `// const apiKey = "<32 random letters and digits>";`, try to commit (the hook blocks it), commit with `--no-verify` and push (CI fails), then delete the branch.
+7. > Create docs/IMPROVE.md: at Deploy, after the review fixes, look at what went wrong (review findings, my corrections, failed checks); a mistake seen twice becomes a rule in AGENTS.md or REVIEW.md, or a check if a tool can catch it; keep a Seen once list; remove anything out of date; and as the last step, improve this file itself.
+8. > Create two subagents in .claude/agents/: reviewer (reviews the branch against docs/REVIEW.md, report only) and ui-check (screenshots the app and compares it with the chosen mockup).
+
+Merge: `git checkout main && git merge harness && git branch -d harness`.
+
+### Step 8: Scale up when you need to
+
+- **Parallel work:** `git worktree add ../my-app-feature-b -b feature-b` gives a second agent its own folder; an integration lead prepares `main` first and merges at the end.
+- **Sign-off by risk:** low (none), medium (1 reviewer), high (2 reviewers).
+- **Independent review:** ask a second agent from another vendor (e.g. Codex) to review the branch against REVIEW.md.
+- **Splitting big tasks:** start a prompt with "Use a dynamic workflow to …" (Claude Code), or use agent teams for exploratory work.
+- **Security:** keep agents away from the lethal trifecta (untrusted content + private data + external communication); least-privilege tokens; spend limits on keys.
+
+### Cheat sheet
+
+| When                         | Command                                    |
+| ---------------------------- | ------------------------------------------ |
+| New change                   | `git checkout -b <name>`                   |
+| Fresh context between stages | `/clear` (or `/compact` to keep a summary) |
+| Everything CI runs           | `npm run check`                            |
+| Fast checks while iterating  | `npm run check:quick`                      |
+| Fix formatting               | `npm run format`                           |
+| Merge (human only)           | `git checkout main && git merge <name>`    |
+| End of every change          | "Follow docs/IMPROVE.md."                  |

@@ -24,3 +24,5 @@
 - Harness merged to main (human sign-off). Next: push to GitHub and watch CI.
 - 2026-12-07, ci fix: the first CI run failed in 10 seconds because `gitleaks/gitleaks-action` exits 1 on a repository's first push (a local scan of the same commits found no leaks). CI now installs the checksum-verified gitleaks CLI and scans every commit, as the course does, and uploads the Playwright report on failure. Verified with a fresh `npm ci` + `npm run check`.
 - Seen once: a harness step (CI) was never run before merge because it can only run on GitHub. Rule if it comes back: push a branch and watch Actions before calling the harness done.
+- 2026-12-07, harness gaps (audit against the course repo): added accessibility lint (jsx-a11y; fixed 5 findings: autoFocus replaced by dialog focus management, backdrop role); frontend unit coverage from 4% to 99% lines with 12 component tests on an in-memory fake API, enforced at >= 80%; pre-commit now formats and re-stages files (tested). Test counts: 24 API, 19 frontend, 10 E2E.
+- Rule added to AGENTS.md (seen twice): never undo work with git while there are uncommitted changes.
