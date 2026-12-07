@@ -117,7 +117,7 @@ Instead of writing user stories, the **agent interviewed the product owner** abo
    | ----------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
    | Agent **Stop hook**           | `npm run check:quick` before the agent may finish a turn; failures go back to the agent | Blocks once (avoids infinite loops) |
    | Agent **PreToolUse hook**     | blocks any edit of `.env` files                                                         | No                                  |
-   | Git **pre-commit** (lefthook) | format, lint, types, gitleaks on staged files                                           | `--no-verify` can skip it           |
+   | Git **pre-commit** (lefthook) | formats + re-stages files, then lint, types, gitleaks                                   | `--no-verify` can skip it           |
    | **GitHub Actions CI**         | everything, on every push                                                               | No: the final safety net            |
 
 5. **Security**: we planted a fake API key on a throwaway branch and **gitleaks blocked the commit**. CI scans every commit too, so skipping the local hook doesn't help. Permissions also deny the agent read access to `.env`.
