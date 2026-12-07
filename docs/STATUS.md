@@ -26,3 +26,10 @@
 - Seen once: a harness step (CI) was never run before merge because it can only run on GitHub. Rule if it comes back: push a branch and watch Actions before calling the harness done.
 - 2026-12-07, harness gaps (audit against the course repo): added accessibility lint (jsx-a11y; fixed 5 findings: autoFocus replaced by dialog focus management, backdrop role); frontend unit coverage from 4% to 99% lines with 12 component tests on an in-memory fake API, enforced at >= 80%; pre-commit now formats and re-stages files (tested). Test counts: 24 API, 19 frontend, 10 E2E.
 - Rule added to AGENTS.md (seen twice): never undo work with git while there are uncommitted changes.
+- 2026-12-07, pipeline-health: Plan (interview: Quiet 14 days, Overdue, Stuck 30 days; Health page + pipeline badges; calibration suggests only; 5 closed deals minimum), Design (spec R15–R18, mockup C chosen), Build (stage history table + migration with backfill, `GET /pipeline-health`, flags on `GET /pipeline`, Health page), Test (screenshots vs mockup C), Deploy (review: 1 must-fix in sample data, fixed; round 2 clean). Awaiting human merge.
+- Improve run (pipeline-health): new endpoint `/health` collided with the existing liveness check and was caught only by an old test. Seen once; fix if it comes back: check `docs/specs/design.md` API list for a name before adding a route. Also seen once: a browser download cut off by a command time limit looked like 12 failing tests; check the install output before reading test failures.
+
+## Ideas for later
+
+- Weight the calibration verdict by closed-deal count.
+- Let the owner apply a suggested probability (with an audit entry), as a separate change.

@@ -5,7 +5,8 @@ import sqlite3
 from datetime import date, timedelta
 
 from accountable.crm import tables
-from accountable.crm.rules import STAGES
+from accountable.crm.health import record_stage
+from accountable.crm.rules import OPEN_STAGES, STAGES
 
 ORGS = [
     ("Atlas Logistics", "Logistics"),
@@ -41,6 +42,32 @@ SUMMARIES = {
 }
 
 
+def _history_path(rng: random.Random, final: str) -> list[str]:
+    """The stages a sample deal walked through to reach its final stage."""
+    if final in OPEN_STAGES:
+        return list(OPEN_STAGES[: OPEN_STAGES.index(final) + 1])
+    reached = rng.randint(0, 3) if final == "Lost" else rng.choice([2, 3, 3])
+    return [*OPEN_STAGES[: reached + 1], final]
+
+
+def _write_history(
+    conn: sqlite3.Connection,
+    rng: random.Random,
+    deal_id: int,
+    path: list[str],
+    started: date,
+    today: date,
+) -> date:
+    """Spread the stage changes between the deal's start and today; return the last one's date."""
+    span = max((today - started).days, len(path))
+    days = sorted(rng.sample(range(span), len(path) - 1)) if len(path) > 1 else []
+    entered = started
+    for stage, offset in zip(path, [0, *days], strict=True):
+        entered = started + timedelta(days=offset)
+        record_stage(conn, deal_id, stage, entered)
+    return entered
+
+
 def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
     today = today or date.today()
     rng = random.Random(42)
@@ -66,8 +93,12 @@ def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
         contacts.append((tables.insert(conn, "contacts", values), org_id))
     for i in range(30):
         contact_id, org_id = contacts[i % len(contacts)]
-        stage = STAGES[rng.choices(range(6), weights=[6, 6, 5, 4, 7, 2])[0]]
+        stage = STAGES[rng.choices(range(6), weights=[4, 4, 3, 3, 9, 7])[0]]
         offset = -rng.randint(0, 170) if stage in ("Won", "Lost") else rng.randint(-10, 90)
+        path = _history_path(rng, stage)
+        started = today - timedelta(
+            days=rng.randint(20, 200) if stage in ("Won", "Lost") else rng.randint(5, 75)
+        )
         deal_id = tables.insert(
             conn,
             "deals",
@@ -78,8 +109,12 @@ def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
                 "close_date": (today + timedelta(days=offset)).isoformat(),
                 "organization_id": org_id,
                 "contact_id": contact_id,
+                "created_at": started.isoformat(),
             },
         )
+        closed_on = _write_history(conn, rng, deal_id, path, started, today)
+        if stage in ("Won", "Lost"):  # a closed deal closed when it entered its final stage
+            tables.update(conn, "deals", deal_id, {"close_date": closed_on.isoformat()})
         if stage == "Won":
             tables.update(conn, "contacts", contact_id, {"status": "Customer"})
         for kind in rng.sample(list(SUMMARIES), 2):

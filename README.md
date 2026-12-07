@@ -16,6 +16,8 @@ Accountable is a single-user sales CRM (the first module of a future "business O
 - **Timelines**: every record shows its activity, newest first. A contact includes activity on their deals; an organization combines all its contacts and deals.
 - **Dashboard**: revenue won over 6 months, open pipeline, weighted forecast, won this month, sales funnel, next follow-ups and recent activity.
 
+- **Pipeline health & forecast calibration (our own feature, not in the course)**: a Health page ranks open deals that need attention (Quiet 14+ days, Overdue, Stuck 30+ days in a stage) with chips on the pipeline board, and compares our assumed stage probabilities with the real win rate of closed deals that passed through each stage, suggesting new values without ever changing them automatically. Built through all six stages: see `docs/changes/pipeline-health/`.
+
 **Stack**: React + TypeScript (Vite) frontend, FastAPI + SQLite backend (Python, managed by uv), Playwright for end-to-end tests.
 
 ---

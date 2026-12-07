@@ -65,6 +65,11 @@ export interface Contact {
   organization_name: string | null;
 }
 
+export interface HealthFlag {
+  kind: "Overdue" | "Quiet" | "Stuck";
+  days: number;
+}
+
 export interface Deal {
   id: number;
   title: string;
@@ -78,6 +83,7 @@ export interface Deal {
   contact_name: string | null;
   probability: number;
   expected_revenue: number;
+  flags?: HealthFlag[];
 }
 
 export interface Activity {
