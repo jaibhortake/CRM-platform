@@ -22,3 +22,5 @@
 - Hook scripts were not covered by the lint config's file pattern.
 - Committed docs without running the pre-commit checks (hook not installed in that working copy). Rule: run `npm run check:quick` before any commit if `lefthook install` has not run.
 - Harness merged to main (human sign-off). Next: push to GitHub and watch CI.
+- 2026-12-07, ci fix: the first CI run failed in 10 seconds because `gitleaks/gitleaks-action` exits 1 on a repository's first push (a local scan of the same commits found no leaks). CI now installs the checksum-verified gitleaks CLI and scans every commit, as the course does, and uploads the Playwright report on failure. Verified with a fresh `npm ci` + `npm run check`.
+- Seen once: a harness step (CI) was never run before merge because it can only run on GitHub. Rule if it comes back: push a branch and watch Actions before calling the harness done.
