@@ -213,7 +213,7 @@ def get_pipeline(conn: Db):
 
 
 @router.get("/pipeline-health")
-def get_health(conn: Db):
+def get_pipeline_health(conn: Db):
     return health.health_report(conn, date.today())
 
 

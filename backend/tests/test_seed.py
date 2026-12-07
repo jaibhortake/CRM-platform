@@ -27,3 +27,20 @@ def test_first_start_seeds_once(tmp_path, monkeypatch):
     conn = connect()
     assert conn.execute("SELECT COUNT(*) FROM organizations").fetchone()[0] == 8
     conn.close()
+
+
+def test_sample_closed_deals_close_when_they_reach_their_final_stage(tmp_path, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "c.db"))
+    conn = connect()
+    migrate(conn)
+    seed(conn)
+    rows = conn.execute(
+        """SELECT d.close_date, d.created_at,
+             (SELECT MAX(entered_at) FROM stage_history h WHERE h.deal_id = d.id) AS last_stage
+           FROM deals d WHERE d.stage IN ('Won', 'Lost')"""
+    ).fetchall()
+    conn.close()
+    assert rows
+    for close_date, created_at, last_stage in rows:
+        assert close_date == last_stage
+        assert created_at[:10] <= close_date

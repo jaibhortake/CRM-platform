@@ -57,12 +57,15 @@ def _write_history(
     path: list[str],
     started: date,
     today: date,
-) -> None:
-    """Spread the stage changes between the deal's start and today."""
+) -> date:
+    """Spread the stage changes between the deal's start and today; return the last one's date."""
     span = max((today - started).days, len(path))
     days = sorted(rng.sample(range(span), len(path) - 1)) if len(path) > 1 else []
+    entered = started
     for stage, offset in zip(path, [0, *days], strict=True):
-        record_stage(conn, deal_id, stage, started + timedelta(days=offset))
+        entered = started + timedelta(days=offset)
+        record_stage(conn, deal_id, stage, entered)
+    return entered
 
 
 def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
@@ -109,7 +112,9 @@ def seed(conn: sqlite3.Connection, today: date | None = None) -> None:
                 "created_at": started.isoformat(),
             },
         )
-        _write_history(conn, rng, deal_id, path, started, today)
+        closed_on = _write_history(conn, rng, deal_id, path, started, today)
+        if stage in ("Won", "Lost"):  # a closed deal closed when it entered its final stage
+            tables.update(conn, "deals", deal_id, {"close_date": closed_on.isoformat()})
         if stage == "Won":
             tables.update(conn, "contacts", contact_id, {"status": "Customer"})
         for kind in rng.sample(list(SUMMARIES), 2):
